@@ -1,0 +1,84 @@
+# ==========================================
+# Juegos, BIOS y partidas (NO subir nunca)
+# ==========================================
+*.gb
+*.gbc
+*.gba
+*.nds
+*.dsi
+*.3ds
+*.cia
+*.nes
+*.sfc
+*.smc
+*.n64
+*.z64
+*.v64
+*.md
+*.gen
+*.iso
+*.cso
+*.bin
+*.cue
+*.chd
+*.pbp
+*.gcm
+*.rvz
+*.wbfs
+*.zip
+*.7z
+*.rar
+
+# Partidas y save states
+*.sav
+*.srm
+*.state
+*.state*
+*.sgm
+*.dst
+*.mcr
+*.mcd
+*.eep
+*.fla
+
+# BIOS, firmware y llaves
+bios/
+firmware/
+keys/
+prod.keys
+title.keys
+scph*.bin
+gba_bios.bin
+bios7.bin
+bios9.bin
+firmware.bin
+
+# ==========================================
+# Compilación, firmas y dependencias
+# ==========================================
+build/
+dist/
+.gradle/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+node_modules/
+.dart_tool/
+.flutter-plugins*
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+
+# ==========================================
+# Editores y archivos de sistema
+# ==========================================
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store

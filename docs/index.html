@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Santuario Retro · Lanzador Multiplataforma</title>
+  <!-- Google Fonts: Cinzel (títulos), Plus Jakarta Sans (UI) y JetBrains Mono (Dev) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. SISTEMA DE TEMAS ZELDA (Sheikah, Zonai, Pergamino)
+       ========================================================================= */
+    :root, [data-theme="sheikah"] {
+      --bg: #080d12;
+      --bg-elev: #0c141c;
+      --surface: rgba(15, 23, 32, 0.78);
+      --surface-solid: #0f1720;
+      --surface-hover: rgba(24, 38, 52, 0.88);
+      --gold: #c6a35f;
+      --gold-soft: rgba(198, 163, 95, 0.28);
+      --gold-faint: rgba(198, 163, 95, 0.14);
+      --accent: #35e0f5;
+      --accent-soft: rgba(53, 224, 245, 0.16);
+      --accent-glow: rgba(53, 224, 245, 0.35);
+      --text: #f1eadc;
+      --text-muted: #9aa7b3;
+      --text-dim: #6f7e8c;
+      --badge-ok: #4ce0b3;
+      --badge-warn: #f0b85a;
+      --danger: #e06c75;
+      --rune-stroke: rgba(198, 163, 95, 0.065);
+      --hero-fade: linear-gradient(90deg, rgba(8,13,18,0.96) 0%, rgba(8,13,18,0.82) 48%, rgba(8,13,18,0.22) 100%);
+      --hero-fade-bottom: linear-gradient(180deg, rgba(8,13,18,0) 0%, rgba(8,13,18,0.98) 100%);
+      --code-bg: #05090d;
+      --code-text: #8ceeff;
+      --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.48);
+    }
+
+    [data-theme="zonai"] {
+      --bg: #0a1411;
+      --bg-elev: #0e1b17;
+      --surface: rgba(17, 32, 27, 0.80);
+      --surface-solid: #11201b;
+      --surface-hover: rgba(24, 46, 39, 0.90);
+      --gold: #d6b36a;
+      --gold-soft: rgba(214, 179, 106, 0.30);
+      --gold-faint: rgba(214, 179, 106, 0.14);
+      --accent: #52dfb2;
+      --accent-soft: rgba(82, 223, 178, 0.16);
+      --accent-glow: rgba(82, 223, 178, 0.32);
+      --text: #edf2ea;
+      --text-muted: #98afa5;
+      --text-dim: #6c8479;
+      --badge-ok: #52dfb2;
+      --badge-warn: #e9be69;
+      --danger: #e27878;
+      --rune-stroke: rgba(82, 223, 178, 0.06);
+      --hero-fade: linear-gradient(90deg, rgba(10,20,17,0.96) 0%, rgba(10,20,17,0.82) 48%, rgba(10,20,17,0.22) 100%);
+      --hero-fade-bottom: linear-gradient(180deg, rgba(10,20,17,0) 0%, rgba(10,20,17,0.98) 100%);
+      --code-bg: #060d0b;
+      --code-text: #9df5d8;
+      --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="pergamino"] {
+      --bg: #f4ece0;
+      --bg-elev: #ede3d3;
+      --surface: rgba(252, 248, 241, 0.88);
+      --surface-solid: #fcf8f1;
+      --surface-hover: #fffdf9;
+      --gold: #9c732e;
+      --gold-soft: rgba(156, 115, 46, 0.32);
+      --gold-faint: rgba(156, 115, 46, 0.16);
+      --accent: #1d3f66;
+      --accent-soft: rgba(29, 63, 102, 0.10);
+      --accent-glow: rgba(29, 63, 102, 0.22);
+      --text: #231e18;
+      --text-muted: #5f5345;
+      --text-dim: #887866;
+      --badge-ok: #1f6f54;
+      --badge-warn: #9e2c2b;
+      --danger: #9e2c2b;
+      --rune-stroke: rgba(156, 115, 46, 0.10);
+      --hero-fade: linear-gradient(90deg, rgba(244,236,224,0.96) 0%, rgba(244,236,224,0.82) 50%, rgba(244,236,224,0.18) 100%);
+      --hero-fade-bottom: linear-gradient(180deg, rgba(244,236,224,0) 0%, rgba(244,236,224,0.98) 100%);
+      --code-bg: #1f1b16;
+      --code-text: #f3d99b;
+      --glass-shadow: 0 14px 36px rgba(35, 30, 24, 0.12);
+    }
+
+    /* =========================================================================
+       2. RESET Y BASE
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      position: relative;
+    }
+
+    /* Patrón geométrico de constelación/runas Sheikah en el fondo */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23c6a35f' stroke-opacity='0.07' stroke-width='0.8'%3E%3Ccircle cx='60' cy='60' r='28'/%3E%3Cpath d='M60 12 L68 24 L60 36 L52 24 Z'/%3E%3Cpath d='M60 84 L68 96 L60 108 L52 96 Z'/%3E%3Cpath d='M12 60 L24 52 L36 60 L24 68 Z'/%3E%3Cpath d='M84 60 L96 52 L108 60 L96 68 Z'/%3E%3Cline x1='0' y1='60' x2='12' y2='60'/%3E%3Cline x1='108' y1='60' x2='120' y2='60'/%3E%3Cline x1='60' y1='0' x2='60' y2='12'/%3E%3Cline x1='60' y1='108' x2='60' y2='120'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 140px 140px;
+    }
+
+    h1, h2, h3, .font-serif {
+      font-family: 'Cinzel', Georgia, serif;
+      letter-spacing: 0.04em;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+    button { cursor: pointer; background: none; border: none; }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--gold-soft); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+    /* =========================================================================
+       3. ORNAMENTOS GEOMÉTRICOS (Ticks en los 4 vértices y rombos ◇)
+       ========================================================================= */
+    .sheikah-frame {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--gold-soft);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 6px;
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+    .sheikah-frame::before,
+    .sheikah-frame::after {
+      content: "";
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      pointer-events: none;
+      transition: border-color 0.25s ease, opacity 0.25s ease;
+      opacity: 0.72;
+    }
+    .sheikah-frame::before {
+      top: -1px; left: -1px;
+      border-top: 2px solid var(--gold);
+      border-left: 2px solid var(--gold);
+    }
+    .sheikah-frame::after {
+      bottom: -1px; right: -1px;
+      border-bottom: 2px solid var(--gold);
+      border-right: 2px solid var(--gold);
+    }
+
+    .sheikah-interactive:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.28), 0 0 0 1px var(--accent-soft);
+      transform: translateY(-2px);
+    }
+    .sheikah-interactive:hover::before,
+    .sheikah-interactive:hover::after {
+      border-color: var(--accent);
+      opacity: 1;
+    }
+
+    .diamond {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      transform: rotate(45deg);
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .diamond-outline {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      transform: rotate(45deg);
+      border: 1.5px solid var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* Botones refinados */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 4px;
+      font-family: 'Cinzel', serif;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      box-shadow: 0 0 18px var(--accent-soft);
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 0 24px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--gold-soft);
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .btn-ghost.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* =========================================================================
+       4. BARRA SUPERIOR GLOBAL
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 60px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--gold-soft);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .brand-sub {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      display: block;
+      margin-top: -2px;
+    }
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .topbar-controls::-webkit-scrollbar { display: none; }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 4px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(0, 0, 0, 0.16);
+    }
+    [data-theme="pergamino"] .segmented {
+      background: rgba(156, 115, 46, 0.08);
+    }
+    .segmented button {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 3px;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .segmented button.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .top-select {
+      padding: 5px 8px;
+      font-size: 12px;
+      border-radius: 4px;
+      border: 1px solid var(--gold-soft);
+      background: var(--surface-solid);
+      color: var(--text);
+      outline: none;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(0,0,0,0.12);
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover, .icon-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* =========================================================================
+       5. LAYOUT PRINCIPAL (ESCRITORIO Y MARCO GALAXY A17)
+       ========================================================================= */
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: calc(100vh - 60px);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1440px;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      min-height: calc(100vh - 60px);
+    }
+
+    /* Riel lateral en escritorio */
+    .sidebar {
+      padding: 28px 16px;
+      border-right: 1px solid var(--gold-faint);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+    .nav-item:hover {
+      color: var(--text);
+      background: var(--gold-faint);
+    }
+    .nav-item.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-soft);
+    }
+    .nav-item .nav-diamond {
+      opacity: 0;
+      transform: rotate(45deg) scale(0.5);
+      transition: all 0.2s ease;
+      color: var(--accent);
+    }
+    .nav-item.active .nav-diamond {
+      opacity: 1;
+      transform: rotate(45deg) scale(1);
+    }
+
+    .main-content {
+      padding: 26px 32px 60px;
+      min-width: 0;
+    }
+
+    /* Marco realista Samsung Galaxy A17 (6.7") */
+    .stage.phone-mode {
+      padding: 28px 16px 40px;
+      align-items: flex-start;
+    }
+    .stage.phone-mode .app-shell {
+      width: 390px;
+      max-width: 100%;
+      height: 810px;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      border-radius: 40px;
+      border: 8px solid #161b20;
+      box-shadow: 0 30px 70px rgba(0,0,0,0.65), 0 0 0 1px var(--gold-soft);
+      background: var(--bg);
+      overflow: hidden;
+      position: relative;
+    }
+    .phone-statusbar {
+      display: none;
+      height: 30px;
+      padding: 0 18px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 5;
+      background: var(--bg);
+    }
+    .phone-punchhole {
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #040608;
+      box-shadow: inset 0 0 0 2px #1c242b;
+    }
+    .stage.phone-mode .phone-statusbar { display: flex; }
+    .stage.phone-mode .sidebar { display: none; }
+    .stage.phone-mode .main-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 96px;
+    }
+
+    /* Dock inferior flotante tipo píldora geométrica */
+    .mobile-dock {
+      display: none;
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 20;
+      height: 58px;
+      padding: 0 8px;
+      background: var(--surface-solid);
+      border: 1px solid var(--gold-soft);
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      align-items: center;
+      justify-content: space-around;
+      backdrop-filter: blur(14px);
+    }
+    .stage.phone-mode .mobile-dock { display: flex; }
+    .dock-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 6px 8px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+    .dock-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* =========================================================================
+       6. HERO Y COMPONENTES DE VISTAS
+       ========================================================================= */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 6px;
+      border: 1px solid var(--gold-soft);
+      min-height: 290px;
+      display: flex;
+      align-items: flex-end;
+      margin-bottom: 24px;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .hero-bg svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hero-overlay-h {
+      position: absolute;
+      inset: 0;
+      background: var(--hero-fade);
+      z-index: 1;
+    }
+    .hero-overlay-v {
+      position: absolute;
+      inset: 0;
+      background: var(--hero-fade-bottom);
+      z-index: 1;
+    }
+    .hero-body {
+      position: relative;
+      z-index: 2;
+      padding: 32px;
+      max-width: 620px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .hero-title {
+      font-size: clamp(22px, 3vw, 34px);
+      line-height: 1.18;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 3px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(0, 0, 0, 0.24);
+      color: var(--text);
+    }
+    [data-theme="pergamino"] .pill {
+      background: rgba(252, 248, 241, 0.78);
+    }
+    .pill-ok { border-color: var(--badge-ok); color: var(--badge-ok); }
+    .pill-warn { border-color: var(--badge-warn); color: var(--badge-warn); }
+    .pill-accent { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .hero-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      margin: 0 0 18px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Inventario de estadísticas */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--gold-soft);
+      border-radius: 4px;
+      color: var(--gold);
+      background: var(--gold-faint);
+      flex-shrink: 0;
+    }
+    .stat-val {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--text);
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Encabezados de sección */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 24px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--gold-faint);
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+    }
+
+    /* Grids de juegos y consolas */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .games-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .consoles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .game-card {
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .game-cover {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border-bottom: 1px solid var(--gold-faint);
+    }
+    .game-cover svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.45s ease;
+    }
+    .game-card:hover .game-cover svg {
+      transform: scale(1.04);
+    }
+    .game-fav-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(8, 13, 18, 0.72);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 13px;
+    }
+    .game-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .game-title {
+      font-family: 'Cinzel', serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text);
+      margin: 0;
+    }
+    .game-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .game-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* Vista Lista */
+    .game-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+    .game-row-thumb {
+      width: 82px;
+      height: 52px;
+      border-radius: 3px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--gold-soft);
+    }
+    .game-row-thumb svg { width: 100%; height: 100%; display: block; }
+
+    /* Barra de filtros del Archivo */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 190px;
+      padding: 9px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--gold-soft);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    /* =========================================================================
+       7. DRAWER DE DETALLE Y MODALES
+       ========================================================================= */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 7, 10, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .backdrop.open { display: block; opacity: 1; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 70;
+      width: min(500px, 100vw);
+      background: var(--surface-solid);
+      border-left: 1px solid var(--gold-soft);
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.55);
+      transform: translateX(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-cover {
+      position: relative;
+      height: 210px;
+      flex-shrink: 0;
+      overflow: hidden;
+      border-bottom: 1px solid var(--gold-soft);
+    }
+    .drawer-cover svg { width: 100%; height: 100%; display: block; }
+    .drawer-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(8, 13, 18, 0.78);
+      border: 1px solid var(--gold-soft);
+      color: #f1eadc;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .drawer-close:hover { border-color: var(--accent); color: var(--accent); }
+    .drawer-body {
+      padding: 22px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .status-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .status-btn {
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 4px;
+      border: 1px solid var(--gold-soft);
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.14);
+      transition: all 0.2s ease;
+    }
+    .status-btn.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .notes-area {
+      width: 100%;
+      min-height: 92px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(0, 0, 0, 0.18);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+    [data-theme="pergamino"] .notes-area { background: #fffdf9; }
+    .notes-area:focus { border-color: var(--accent); }
+
+    /* Panel Dev */
+    .dev-panel {
+      padding: 14px;
+      border-radius: 4px;
+      border: 1px dashed var(--accent);
+      background: var(--accent-soft);
+    }
+    .dev-code {
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 4px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid var(--gold-faint);
+    }
+
+    /* Modal Registrar ROM */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: min(490px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      background: var(--surface-solid);
+      border: 1px solid var(--gold-soft);
+      box-shadow: var(--glass-shadow);
+    }
+    .form-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 13px; }
+    .form-field label { font-size: 12px; font-weight: 600; color: var(--gold); letter-spacing: 0.04em; }
+    .form-field input, .form-field select, .form-field textarea {
+      padding: 9px 11px;
+      border-radius: 4px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(0, 0, 0, 0.18);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    [data-theme="pergamino"] .form-field input,
+    [data-theme="pergamino"] .form-field select,
+    [data-theme="pergamino"] .form-field textarea {
+      background: #fffdf9;
+    }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* Overlay "Invocando emulador…" */
+    .launch-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(5, 9, 13, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+      padding: 24px;
+    }
+    .launch-overlay.open { display: flex; }
+    .rune-spinner {
+      width: 68px;
+      height: 68px;
+      animation: spinSlow 2.4s linear infinite;
+      color: var(--accent);
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      padding: 10px 16px;
+      border-radius: 4px;
+      background: var(--surface-solid);
+      border: 1px solid var(--gold);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+      color: var(--text);
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.25s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Adaptación en modo teléfono */
+    .stage.phone-mode .hero { min-height: 220px; }
+    .stage.phone-mode .hero-body { padding: 18px; }
+    .stage.phone-mode .hero-title { font-size: 20px; }
+    .stage.phone-mode .hero-desc { font-size: 12px; }
+    .stage.phone-mode .stats-row { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stage.phone-mode .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .stage.phone-mode .consoles-grid { grid-template-columns: 1fr; }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main-content { padding: 18px 16px 86px; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .mobile-dock {
+        display: flex;
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+      }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body data-theme="sheikah">
+
+  <!-- =========================================================================
+       BARRA SUPERIOR GLOBAL
+       ========================================================================= -->
+  <header class="topbar">
+    <div class="brand">
+      <!-- Emblema SVG propio: relicario de tres triángulos minimalista -->
+      <svg width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" stroke="var(--gold)" stroke-opacity="0.5" stroke-width="1"/>
+        <polygon points="18,6 23,15 13,15" stroke="var(--accent)" stroke-width="1.4" fill="var(--accent-soft)"/>
+        <polygon points="12.5,17 17.5,26 7.5,26" stroke="var(--gold)" stroke-width="1.4" fill="var(--gold-faint)"/>
+        <polygon points="23.5,17 28.5,26 18.5,26" stroke="var(--gold)" stroke-width="1.4" fill="var(--gold-faint)"/>
+      </svg>
+      <div>
+        <span class="brand-title">Santuario Retro</span>
+        <span class="brand-sub">ESCOM · IPN · Multiplataforma</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <!-- Toggle Escritorio / Galaxy A17 -->
+      <div class="segmented" role="group" aria-label="Vista previa">
+        <button id="view-desktop" class="active" onclick="setPreviewMode('desktop')">Escritorio</button>
+        <button id="view-phone" onclick="setPreviewMode('phone')">Galaxy A17</button>
+      </div>
+
+      <!-- Selector de tema -->
+      <select id="theme-select" class="top-select" onchange="setTheme(this.value)" aria-label="Tema visual">
+        <option value="sheikah">Sheikah</option>
+        <option value="zonai">Zonai</option>
+        <option value="pergamino">Pergamino</option>
+      </select>
+
+      <!-- Audio sintetizado -->
+      <button id="audio-btn" class="icon-btn" onclick="toggleAudio()" title="Activar audio sutil">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path id="audio-wave" d="M15.5 8.5a5 5 0 0 1 0 7" style="opacity:0.25"/>
+        </svg>
+      </button>
+
+      <!-- Modo Dev + Selector SO (sin macOS) -->
+      <button id="dev-btn" class="btn-ghost" style="padding:5px 10px;font-size:12px;" onclick="toggleDevMode()">&lt;/&gt; Dev</button>
+      <select id="os-select" class="top-select" onchange="setOS(this.value)" aria-label="Sistema operativo">
+        <option value="android">Android</option>
+        <option value="windows">Windows</option>
+        <option value="linux">Linux</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       ESCENARIO PRINCIPAL (Escritorio o Marco Galaxy A17)
+       ========================================================================= -->
+  <div id="stage" class="stage">
+    <div class="app-shell">
+
+      <!-- Barra de estado simulada solo en modo Galaxy A17 -->
+      <div class="phone-statusbar">
+        <span id="phone-clock">12:00</span>
+        <span class="phone-punchhole"></span>
+        <span>5G · 92%</span>
+      </div>
+
+      <!-- Riel lateral de navegación (Escritorio) -->
+      <aside class="sidebar">
+        <div>
+          <div style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--text-dim);padding:0 14px 10px;">Navegación</div>
+          <nav class="nav-list" aria-label="Menú principal">
+            <button class="nav-item active" data-tab="santuario" onclick="setTab('santuario')">
+              <span class="diamond nav-diamond"></span>
+              <span>Santuario</span>
+            </button>
+            <button class="nav-item" data-tab="archivo" onclick="setTab('archivo')">
+              <span class="diamond nav-diamond"></span>
+              <span>Archivo</span>
+            </button>
+            <button class="nav-item" data-tab="reliquias" onclick="setTab('reliquias')">
+              <span class="diamond nav-diamond"></span>
+              <span>Reliquias</span>
+            </button>
+          </nav>
+
+          <div style="margin-top:22px;padding:0 4px;">
+            <button class="btn-primary" style="width:100%;" onclick="openAddModal()">+ Registrar ROM</button>
+          </div>
+        </div>
+
+        <div class="sheikah-frame" style="padding:14px;">
+          <div style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Perfil Activo</div>
+          <div style="font-size:12.5px;font-weight:600;">Samsung Galaxy A17</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Super AMOLED 6.7" · 4 GB RAM</div>
+          <button onclick="resetDemoData()" style="margin-top:10px;font-size:11px;color:var(--text-dim);text-decoration:underline;padding:0;">Restaurar archivo inicial</button>
+        </div>
+      </aside>
+
+      <!-- Contenido dinámico -->
+      <main id="main-content" class="main-content"></main>
+
+      <!-- Dock inferior (Galaxy A17 y móviles) -->
+      <nav class="mobile-dock" aria-label="Navegación móvil">
+        <button class="dock-btn active" data-tab="santuario" onclick="setTab('santuario')">
+          <span class="diamond" style="width:6px;height:6px;"></span>
+          <span>Santuario</span>
+        </button>
+        <button class="dock-btn" data-tab="archivo" onclick="setTab('archivo')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="7" height="7"/><rect x="14" y="4" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          <span>Archivo</span>
+        </button>
+        <button class="dock-btn" data-tab="reliquias" onclick="setTab('reliquias')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>
+          <span>Reliquias</span>
+        </button>
+        <button class="dock-btn" onclick="openAddModal()" style="color:var(--gold);">
+          <span style="font-size:16px;line-height:1;">+</span>
+          <span>ROM</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       DRAWER LATERAL: DETALLE DEL JUEGO (Ficha Tabla Sheikah)
+       ========================================================================= -->
+  <div id="backdrop" class="backdrop" onclick="closeAllOverlays()"></div>
+  <aside id="game-drawer" class="drawer" aria-label="Detalle del juego"></aside>
+
+  <!-- =========================================================================
+       MODAL: + REGISTRAR ROM
+       ========================================================================= -->
+  <div id="add-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+    <div class="modal-card sheikah-frame">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h2 id="add-modal-title" style="margin:0;font-size:18px;color:var(--text);">Registrar nueva ROM</h2>
+        <button onclick="closeAddModal()" style="color:var(--text-muted);font-size:18px;">✕</button>
+      </div>
+      <form onsubmit="handleAddRom(event)">
+        <div class="form-field">
+          <label for="rom-file">Archivo local opcional (Solo lectura local)</label>
+          <input id="rom-file" type="file" onchange="handleLocalFilePick(event)" />
+          <span id="rom-file-info" style="font-size:11px;color:var(--text-muted);">No se sube nada a ningún servidor; solo leemos nombre y tamaño en MB.</span>
+        </div>
+        <div class="form-field">
+          <label for="rom-title">Título del juego *</label>
+          <input id="rom-title" type="text" required placeholder="Ej. The Legend of Zelda: Spirit Tracks" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-field">
+            <label for="rom-console">Consola</label>
+            <select id="rom-console">
+              <option value="GBA">GBA</option>
+              <option value="DS">DS</option>
+              <option value="PSP">PSP</option>
+              <option value="N64">N64</option>
+              <option value="PS1">PS1</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="rom-status">Estado</label>
+            <select id="rom-status">
+              <option value="Pendiente">Pendiente</option>
+              <option value="Jugando">Jugando</option>
+              <option value="Completado">Completado</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="rom-genre">Género</label>
+          <input id="rom-genre" type="text" placeholder="Ej. Aventura / RPG" />
+        </div>
+        <div class="form-field">
+          <label for="rom-note">Nota inicial</label>
+          <textarea id="rom-note" rows="2" placeholder="Ej. Me lo recomendó una amiga para empezar en DS."></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+          <button type="button" class="btn-ghost" onclick="closeAddModal()">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar en Archivo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Overlay "Invocando emulador…" -->
+  <div id="launch-overlay" class="launch-overlay">
+    <svg class="rune-spinner" viewBox="0 0 68 68" fill="none">
+      <circle cx="34" cy="34" r="30" stroke="var(--gold)" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="6 4"/>
+      <circle cx="34" cy="34" r="22" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="40 20"/>
+      <polygon points="34,14 44,32 24,32" stroke="var(--accent)" stroke-width="1.4" fill="var(--accent-soft)"/>
+      <polygon points="24,36 34,54 14,54" stroke="var(--gold)" stroke-width="1.2" opacity="0.6"/>
+      <polygon points="44,36 54,54 34,54" stroke="var(--gold)" stroke-width="1.2" opacity="0.6"/>
+    </svg>
+    <h2 style="margin:0;font-size:20px;color:#f1eadc;">Invocando emulador…</h2>
+    <p id="launch-subtitle" style="margin:0;font-size:13px;color:#9aa7b3;max-width:340px;"></p>
+    <span id="launch-adapter" class="pill pill-accent font-mono"></span>
+  </div>
+
+  <!-- Contenedor de Toasts -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    /* =========================================================================
+       A. CONFIGURACIÓN Y BIBLIOTECA PRECARGADA (16 JUEGOS)
+       ========================================================================= */
+    const STORAGE_KEY = 'santuario_retro_v1';
+
+    const CONSOLE_META = {
+      GBA: { name: 'Game Boy Advance', emulator: 'RetroArch (mGBA)', perf: 'Óptimo', color: '#4ea8de' },
+      DS:  { name: 'Nintendo DS', emulator: 'RetroArch (melonDS)', perf: 'Fluido', color: '#52dfb2' },
+      PSP: { name: 'PlayStation Portable', emulator: 'PPSSPP', perf: 'Fluido', color: '#35e0f5' },
+      N64: { name: 'Nintendo 64', emulator: 'RetroArch (Mupen64Plus-Next)', perf: 'Óptimo', color: '#d6b36a' },
+      PS1: { name: 'PlayStation 1', emulator: 'RetroArch (SwanStation)', perf: 'Óptimo', color: '#c6a35f' }
+    };
+
+    const INITIAL_GAMES = [
+      { id: 'zelda-alttp', title: 'The Legend of Zelda: A Link to the Past', console: 'GBA', core: 'mgba', emulator: 'RetroArch', year: 2002, genre: 'Aventura / Acción', status: 'Pendiente', collection: 'Para empezar', perf: 'Óptimo', fav: true, plays: 2, lastPlayed: Date.now() - 3600000, file: 'Zelda_ALttP.gba', size: '8 MB', synopsis: 'Explora Hyrule y el Mundo Oscuro para rescatar a las siete doncellas. El paso natural después de The Minish Cap.', notes: 'Empezar este fin de semana rumbo a la Espada Maestra.', motif: 'zelda-forest', custom: false },
+      { id: 'zelda-oot', title: 'The Legend of Zelda: Ocarina of Time', console: 'N64', core: 'mupen64plus_next', emulator: 'RetroArch', year: 1998, genre: 'Aventura 3D', status: 'Pendiente', collection: 'Para empezar', perf: 'Fluido', fav: false, plays: 0, lastPlayed: 0, file: 'Zelda_OoT.z64', size: '32 MB', synopsis: 'Una épica travesía a través del tiempo con música, templos inolvidables y Hyrule en 3D.', notes: '', motif: 'zelda-temple', custom: false },
+      { id: 'zelda-ph', title: 'The Legend of Zelda: Phantom Hourglass', console: 'DS', core: 'melonds', emulator: 'RetroArch', year: 2007, genre: 'Aventura', status: 'Pendiente', collection: 'Para empezar', perf: 'Fluido', fav: false, plays: 0, lastPlayed: 0, file: 'Zelda_Phantom_Hourglass.nds', size: '64 MB', synopsis: 'Navega por mares desconocidos con una interfaz ágil y templos ingeniosos.', notes: '', motif: 'zelda-sea', custom: false },
+      { id: 'zelda-mc', title: 'The Legend of Zelda: The Minish Cap', console: 'GBA', core: 'mgba', emulator: 'RetroArch', year: 2004, genre: 'Aventura / Acción', status: 'Completado', collection: 'Para empezar', perf: 'Óptimo', fav: true, plays: 5, lastPlayed: Date.now() - 86400000 * 4, file: 'Zelda_Minish_Cap.gba', size: '16 MB', synopsis: 'Encógete al tamaño de los minish con Ezero para restaurar la Espada Cuádruple.', notes: 'Completado anteriormente en Nintendo Switch.', motif: 'zelda-minish', custom: false },
+      { id: 'ac-ww', title: 'Animal Crossing: Wild World', console: 'DS', core: 'melonds', emulator: 'RetroArch', year: 2005, genre: 'Simulación / Cozy', status: 'Jugando', collection: 'Para empezar', perf: 'Fluido', fav: true, plays: 6, lastPlayed: Date.now() - 7200000, file: 'Animal_Crossing_WW.nds', size: '64 MB', synopsis: 'Vive a tu ritmo pescando, decorando tu hogar y conversando con vecinos bajo las estrellas.', notes: 'Pagar la ampliación del piso con Tom Nook.', motif: 'cozy-stars', custom: false },
+      { id: 'pkmn-esm', title: 'Pokémon Esmeralda', console: 'GBA', core: 'mgba', emulator: 'RetroArch', year: 2004, genre: 'RPG', status: 'Jugando', collection: 'Para empezar', perf: 'Óptimo', fav: false, plays: 4, lastPlayed: Date.now() - 18000000, file: 'Pokemon_Esmeralda.gba', size: '16 MB', synopsis: 'Recorre la región de Hoenn y enfrenta al Frente de Batalla en la entrega más querida de GBA.', notes: '', motif: 'pkmn-emerald', custom: false },
+      { id: 'pkmn-hg', title: 'Pokémon HeartGold', console: 'DS', core: 'melonds', emulator: 'RetroArch', year: 2009, genre: 'RPG', status: 'Pendiente', collection: 'Para empezar', perf: 'Fluido', fav: false, plays: 0, lastPlayed: 0, file: 'Pokemon_HeartGold.nds', size: '128 MB', synopsis: 'Viaja por Johto y Kanto acompañado por tu Pokémon favorito caminando detrás de ti.', notes: '', motif: 'pkmn-gold', custom: false },
+      { id: 'miku-2nd', title: 'Hatsune Miku: Project DIVA 2nd', console: 'PSP', core: 'ppsspp', emulator: 'PPSSPP', year: 2010, genre: 'Ritmo musical', status: 'Jugando', collection: 'Ritmo con Miku', perf: 'Fluido', fav: true, plays: 7, lastPlayed: Date.now() - 10800000, file: 'Project_DIVA_2nd.iso', size: '1.2 GB', synopsis: 'Temas clásicos de Vocaloid que lucen increíbles con los negros profundos de la pantalla AMOLED.', notes: 'Practicar en Normal para lograr Excellent.', motif: 'miku-wave', custom: false },
+      { id: 'miku-ext', title: 'Hatsune Miku: Project DIVA Extend', console: 'PSP', core: 'ppsspp', emulator: 'PPSSPP', year: 2011, genre: 'Ritmo musical', status: 'Pendiente', collection: 'Ritmo con Miku', perf: 'Fluido', fav: false, plays: 0, lastPlayed: 0, file: 'Project_DIVA_Extend.iso', size: '1.1 GB', synopsis: 'Más escenarios, trajes y canciones con excelente fluidez en tu Galaxy A17.', notes: '', motif: 'miku-stage', custom: false },
+      { id: 'kirby-ssu', title: 'Kirby Super Star Ultra', console: 'DS', core: 'melonds', emulator: 'RetroArch', year: 2008, genre: 'Plataformas', status: 'Pendiente', collection: 'Para empezar', perf: 'Fluido', fav: false, plays: 0, lastPlayed: 0, file: 'Kirby_SSU.nds', size: '128 MB', synopsis: 'Múltiples aventuras llenas de color, habilidades de copia y diversión sin estrés.', notes: '', motif: 'kirby-night', custom: false },
+      { id: 'nsmb', title: 'New Super Mario Bros.', console: 'DS', core: 'melonds', emulator: 'RetroArch', year: 2006, genre: 'Plataformas', status: 'Pendiente', collection: 'Para empezar', perf: 'Fluido', fav: false, plays: 0, lastPlayed: 0, file: 'New_Super_Mario_Bros.nds', size: '32 MB', synopsis: 'Niveles ágiles y clásicos modernos ideales para partidas cortas.', notes: '', motif: 'mario-sky', custom: false },
+      { id: 'mkds', title: 'Mario Kart DS', console: 'DS', core: 'melonds', emulator: 'RetroArch', year: 2005, genre: 'Carreras', status: 'Jugando', collection: 'Para empezar', perf: 'Fluido', fav: false, plays: 3, lastPlayed: Date.now() - 86400000, file: 'Mario_Kart_DS.nds', size: '32 MB', synopsis: 'Pistas retro y copas dinámicas con controles súper responsivos.', notes: '', motif: 'mario-kart', custom: false },
+      { id: 'metroid-zm', title: 'Metroid: Zero Mission', console: 'GBA', core: 'mgba', emulator: 'RetroArch', year: 2004, genre: 'Metroidvania', status: 'Pendiente', collection: 'Parecidos a Ori', perf: 'Óptimo', fav: false, plays: 0, lastPlayed: 0, file: 'Metroid_Zero_Mission.gba', size: '8 MB', synopsis: 'Exploración atmosférica y plataformas precisas con la esencia que te enamoró en Ori.', notes: '', motif: 'metroid-cave', custom: false },
+      { id: 're-ds', title: 'Resident Evil: Deadly Silence', console: 'DS', core: 'melonds', emulator: 'RetroArch', year: 2006, genre: 'Survival Horror', status: 'Pendiente', collection: 'Estilo RE: Revelations', perf: 'Fluido', fav: false, plays: 0, lastPlayed: 0, file: 'RE_Deadly_Silence.nds', size: '128 MB', synopsis: 'La mansión Spencer clásica con tensión constante y acertijos memorables.', notes: '', motif: 'horror-light', custom: false },
+      { id: 'sh-ori', title: 'Silent Hill: Origins', console: 'PSP', core: 'ppsspp', emulator: 'PPSSPP', year: 2007, genre: 'Survival Horror', status: 'Pendiente', collection: 'Estilo RE: Revelations', perf: 'Ajustar res.', fav: false, plays: 0, lastPlayed: 0, file: 'Silent_Hill_Origins.iso', size: '780 MB', synopsis: 'Terror psicológico envuelto en niebla. Con 4 GB de RAM conviene usar resolución 1x–2x.', notes: '', motif: 'horror-fog', custom: false },
+      { id: 'res-ret', title: 'Resistance: Retribution', console: 'PSP', core: 'ppsspp', emulator: 'PPSSPP', year: 2009, genre: 'Acción / Táctica', status: 'Pendiente', collection: 'Acción / Táctica', perf: 'Ajustar res.', fav: false, plays: 0, lastPlayed: 0, file: 'Resistance_Retribution.iso', size: '1.4 GB', synopsis: 'Disparos en tercera persona con sistema de cobertura. Buena alternativa táctica en PSP.', notes: '', motif: 'tactical', custom: false }
+    ];
+
+    let state = loadState();
+    let audioCtx = null;
+
+    function defaultState() {
+      return {
+        theme: 'sheikah',
+        os: 'android',
+        previewMode: 'desktop',
+        devMode: false,
+        audio: false,
+        tab: 'santuario',
+        viewLayout: 'grid',
+        search: '',
+        filterConsole: 'Todas',
+        filterStatus: 'Todos',
+        sortBy: 'recent',
+        selectedGameId: 'zelda-alttp',
+        games: JSON.parse(JSON.stringify(INITIAL_GAMES))
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    /* =========================================================================
+       B. MOTOR DE AUDIO SUTIL (Web Audio API)
+       ========================================================================= */
+    function playTone(type = 'select') {
+      if (!state.audio) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = type === 'chime' ? 'triangle' : 'sine';
+
+        if (type === 'select') {
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.09);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now); osc.stop(now + 0.18);
+        } else if (type === 'chime') {
+          osc.frequency.setValueAtTime(659.25, now);
+          osc.frequency.setValueAtTime(987.77, now + 0.07);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now); osc.stop(now + 0.3);
+        } else {
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.2);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.start(now); osc.stop(now + 0.36);
+        }
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       C. GENERADOR DE CARÁTULAS SVG ARTÍSTICAS ÚNICAS
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function buildCoverSVG(game, uidSuffix = '') {
+      const id = `art_${game.id}_${uidSuffix}`;
+      const palettes = {
+        'zelda-forest': ['#0c2b26', '#1e5b47', '#d6b36a'],
+        'zelda-temple': ['#101c2d', '#24476e', '#e0c078'],
+        'zelda-sea':    ['#0b2b3d', '#1c6d8c', '#35e0f5'],
+        'zelda-minish': ['#133325', '#346b42', '#e8c468'],
+        'cozy-stars':   ['#10192b', '#233b5d', '#f2cf7e'],
+        'pkmn-emerald': ['#0b2e2a', '#167a63', '#52dfb2'],
+        'pkmn-gold':    ['#2b1e10', '#8c6223', '#f2cf7e'],
+        'miku-wave':    ['#092028', '#0f5c6e', '#35e0f5'],
+        'miku-stage':   ['#141530', '#1d6f82', '#52dfb2'],
+        'kirby-night':  ['#241630', '#63305e', '#f5a9bc'],
+        'mario-sky':    ['#152b4f', '#2c68a3', '#f2c96d'],
+        'mario-kart':   ['#291815', '#873324', '#f2b857'],
+        'metroid-cave': ['#0e1f26', '#1b5059', '#35e0f5'],
+        'horror-light': ['#140d0e', '#4d1b1e', '#d9a066'],
+        'horror-fog':   ['#14171a', '#3c434a', '#a8b5bf'],
+        'tactical':     ['#141b18', '#334239', '#c6a35f']
+      };
+      const [c1, c2, ac] = palettes[game.motif] || ['#101b26', '#213a4f', '#c6a35f'];
+
+      let art = '';
+      if (game.motif.startsWith('zelda')) {
+        art = `
+          <circle cx="240" cy="80" r="64" fill="${ac}" opacity="0.10"/>
+          <circle cx="240" cy="80" r="46" fill="none" stroke="${ac}" stroke-opacity="0.35" stroke-width="1"/>
+          <polygon points="240,44 260,78 220,78" fill="none" stroke="${ac}" stroke-width="1.6"/>
+          <polygon points="220,82 240,116 200,116" fill="none" stroke="${ac}" stroke-opacity="0.65" stroke-width="1.3"/>
+          <polygon points="260,82 280,116 240,116" fill="none" stroke="${ac}" stroke-opacity="0.65" stroke-width="1.3"/>
+          <path d="M0 175 L70 135 L140 165 L220 128 L320 180 L320 200 L0 200 Z" fill="rgba(0,0,0,0.38)"/>
+        `;
+      } else if (game.motif.startsWith('miku')) {
+        art = `
+          <path d="M0 120 Q80 60 160 115 T320 95" fill="none" stroke="${ac}" stroke-width="2" opacity="0.8"/>
+          <path d="M0 140 Q90 95 170 135 T320 120" fill="none" stroke="${ac}" stroke-width="1.2" opacity="0.45"/>
+          <circle cx="245" cy="70" r="24" fill="${ac}" opacity="0.18"/>
+          <line x1="230" y1="70" x2="260" y2="70" stroke="${ac}" stroke-width="1.5"/>
+          <rect x="30" y="135" width="8" height="36" fill="${ac}" opacity="0.35"/>
+          <rect x="46" y="118" width="8" height="53" fill="${ac}" opacity="0.55"/>
+          <rect x="62" y="128" width="8" height="43" fill="${ac}" opacity="0.4"/>
+          <rect x="78" y="108" width="8" height="63" fill="${ac}" opacity="0.6"/>
+        `;
+      } else if (game.motif.startsWith('metroid')) {
+        art = `
+          <ellipse cx="160" cy="110" rx="130" ry="70" fill="none" stroke="${ac}" stroke-opacity="0.25" stroke-width="1"/>
+          <path d="M110 88 L210 88 L226 116 L190 126 L160 112 L130 126 L94 116 Z" fill="${ac}" opacity="0.32" stroke="${ac}" stroke-width="1.5"/>
+          <circle cx="80" cy="52" r="2.5" fill="${ac}"/>
+          <circle cx="260" cy="60" r="2" fill="${ac}" opacity="0.8"/>
+          <circle cx="230" cy="148" r="3" fill="${ac}" opacity="0.6"/>
+        `;
+      } else if (game.motif.startsWith('horror')) {
+        art = `
+          <radialGradient id="beam_${id}" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stop-color="${ac}" stop-opacity="0.38"/>
+            <stop offset="100%" stop-color="${ac}" stop-opacity="0"/>
+          </radialGradient>
+          <rect width="320" height="200" fill="url(#beam_${id})"/>
+          <circle cx="160" cy="105" r="38" fill="none" stroke="${ac}" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <path d="M0 155 Q80 140 160 155 T320 148 L320 200 L0 200 Z" fill="rgba(0,0,0,0.45)"/>
+        `;
+      } else {
+        art = `
+          <circle cx="240" cy="65" r="36" fill="${ac}" opacity="0.16"/>
+          <circle cx="240" cy="65" r="56" fill="none" stroke="${ac}" stroke-opacity="0.22" stroke-width="1"/>
+          <polygon points="80,58 84,70 96,74 84,78 80,90 76,78 64,74 76,70" fill="${ac}" opacity="0.75"/>
+          <path d="M0 165 Q90 120 180 158 T320 142 L320 200 L0 200 Z" fill="rgba(0,0,0,0.34)"/>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_${id}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="100%" stop-color="${c2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="320" height="200" fill="url(#g_${id})"/>
+          ${art}
+          <rect x="0" y="0" width="320" height="200" fill="none" stroke="${ac}" stroke-opacity="0.18" stroke-width="1"/>
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       D. ADAPTADORES DE PLATAFORMA (MODO DEV: Android, Windows, Linux)
+       ========================================================================= */
+    function getDevCommand(game, os) {
+      const isPSP = game.console === 'PSP';
+      const coreMap = {
+        mgba: 'mgba_libretro',
+        melonds: 'melonds_libretro',
+        mupen64plus_next: 'mupen64plus_next_libretro',
+        swanstation: 'swanstation_libretro'
+      };
+      const core = coreMap[game.core] || 'mgba_libretro';
+
+      if (os === 'android') {
+        if (isPSP) {
+          return `// Kotlin · Android Intent -> PPSSPP (SAF URI)
+val intent = Intent(Intent.ACTION_VIEW).apply {
+    setComponent(ComponentName(
+        "org.ppsspp.ppsspp",
+        "org.ppsspp.ppsspp.PpssppActivity"
+    ))
+    data = Uri.parse("content://com.android.externalstorage.documents/tree/primary%3AROMs%2FPSP/${game.file}")
+    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+}
+startActivity(intent)`;
+        }
+        return `// Kotlin · Android Intent -> RetroArch (core: ${game.core})
+val intent = Intent(Intent.ACTION_MAIN).apply {
+    setComponent(ComponentName(
+        "com.retroarch",
+        "com.retroarch.browser.retroactivity.RetroActivityFuture"
+    ))
+    putExtra("ROM", "content://primary/ROMs/${game.console}/${game.file}")
+    putExtra("LIBRETRO", "/data/data/com.retroarch/cores/${core}_android.so")
+}
+startActivity(intent)`;
+      }
+
+      if (os === 'windows') {
+        if (isPSP) return `PPSSPPWindows64.exe "C:\\ROMs\\PSP\\${game.file}" --fullscreen`;
+        return `retroarch.exe -L "cores\\${core}.dll" "C:\\ROMs\\${game.console}\\${game.file}" -f`;
+      }
+
+      // Linux (sin macOS)
+      if (isPSP) return `flatpak run org.ppsspp.PPSSPP "$HOME/ROMs/PSP/${game.file}" --fullscreen`;
+      return `retroarch -L ~/.config/retroarch/cores/${core}.so "$HOME/ROMs/${game.console}/${game.file}" -f`;
+    }
+
+    /* =========================================================================
+       E. RENDERIZADO DE CONTROLES Y VISTAS
+       ========================================================================= */
+    function syncControls() {
+      document.body.setAttribute('data-theme', state.theme);
+      document.getElementById('theme-select').value = state.theme;
+      document.getElementById('os-select').value = state.os;
+
+      const stage = document.getElementById('stage');
+      stage.classList.toggle('phone-mode', state.previewMode === 'phone');
+      document.getElementById('view-desktop').classList.toggle('active', state.previewMode === 'desktop');
+      document.getElementById('view-phone').classList.toggle('active', state.previewMode === 'phone');
+
+      const devBtn = document.getElementById('dev-btn');
+      devBtn.classList.toggle('active', state.devMode);
+
+      const audioBtn = document.getElementById('audio-btn');
+      audioBtn.classList.toggle('active', state.audio);
+      document.getElementById('audio-wave').style.opacity = state.audio ? '1' : '0.22';
+
+      document.querySelectorAll('.nav-item, .dock-btn').forEach(el => {
+        if (el.dataset.tab) el.classList.toggle('active', el.dataset.tab === state.tab);
+      });
+    }
+
+    function render() {
+      syncControls();
+      const main = document.getElementById('main-content');
+      if (state.tab === 'santuario') renderSantuario(main);
+      else if (state.tab === 'archivo') renderArchivo(main);
+      else renderReliquias(main);
+    }
+
+    function renderGameCard(game) {
+      const perfClass = game.perf === 'Óptimo' || game.perf === 'Fluido' ? 'pill-ok' : 'pill-warn';
+      return `
+        <article class="game-card sheikah-frame sheikah-interactive" onclick="openDrawer('${game.id}')" tabindex="0" onkeydown="if(event.key==='Enter') openDrawer('${game.id}')">
+          <div class="game-cover">
+            ${buildCoverSVG(game, 'card')}
+            ${game.fav ? `<span class="game-fav-badge" title="Favorito">★</span>` : ''}
+          </div>
+          <div class="game-body">
+            <h3 class="game-title">${escapeHtml(game.title)}</h3>
+            <div class="game-meta">${game.console} · ${game.genre}</div>
+            <div class="game-footer">
+              <span class="pill">${game.status}</span>
+              <span class="pill ${perfClass}">${game.perf}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderSantuario(main) {
+      const heroGame = state.games.find(g => g.id === state.selectedGameId) || state.games[0];
+      const total = state.games.length;
+      const playing = state.games.filter(g => g.status === 'Jugando').length;
+      const completed = state.games.filter(g => g.status === 'Completado').length;
+      const favs = state.games.filter(g => g.fav).length;
+
+      const recent = [...state.games]
+        .filter(g => g.status === 'Jugando' || g.lastPlayed > 0)
+        .sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0))
+        .slice(0, 4);
+
+      const consoles = ['GBA', 'DS', 'PSP', 'N64'];
+
+      main.innerHTML = `
+        <section class="hero">
+          <div class="hero-bg">${buildCoverSVG(heroGame, 'hero')}</div>
+          <div class="hero-overlay-h"></div>
+          <div class="hero-overlay-v"></div>
+          <div class="hero-body">
+            <div class="eyebrow"><span class="diamond"></span> Destacado del Santuario</div>
+            <h1 class="hero-title">${escapeHtml(heroGame.title)}</h1>
+            <div class="hero-meta">
+              <span class="pill">${heroGame.console}</span>
+              <span class="pill">${heroGame.status}</span>
+              <span class="pill ${heroGame.perf === 'Ajustar res.' ? 'pill-warn' : 'pill-ok'}">Galaxy A17 · ${heroGame.perf}</span>
+            </div>
+            <p class="hero-desc">${escapeHtml(heroGame.synopsis || 'Listo para lanzarse desde tu biblioteca unificada.')}</p>
+            <div class="hero-actions">
+              <button class="btn-primary" onclick="launchGame('${heroGame.id}')">▶ Jugar ahora</button>
+              <button class="btn-ghost" onclick="openDrawer('${heroGame.id}')">Detalles</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="stats-row" aria-label="Resumen de biblioteca">
+          <div class="sheikah-frame stat-card">
+            <div class="stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+            <div><div class="stat-val">${total}</div><div class="stat-lbl">Total en Archivo</div></div>
+          </div>
+          <div class="sheikah-frame stat-card">
+            <div class="stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+            <div><div class="stat-val">${playing}</div><div class="stat-lbl">Jugando</div></div>
+          </div>
+          <div class="sheikah-frame stat-card">
+            <div class="stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div><div class="stat-val">${completed}</div><div class="stat-lbl">Completados</div></div>
+          </div>
+          <div class="sheikah-frame stat-card">
+            <div class="stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg></div>
+            <div><div class="stat-val">${favs}</div><div class="stat-lbl">Favoritos</div></div>
+          </div>
+        </section>
+
+        <div class="section-head">
+          <h2><span class="diamond-outline"></span> Continuar aventura</h2>
+          <button class="btn-ghost" style="padding:5px 12px;font-size:12px;" onclick="setTab('archivo')">Ver todo →</button>
+        </div>
+        <div class="games-grid">
+          ${recent.map(renderGameCard).join('')}
+        </div>
+
+        <div class="section-head">
+          <h2><span class="diamond-outline"></span> Explorar por consola</h2>
+        </div>
+        <div class="consoles-grid">
+          ${consoles.map(key => {
+            const meta = CONSOLE_META[key];
+            const count = state.games.filter(g => g.console === key).length;
+            return `
+              <button class="sheikah-frame sheikah-interactive" style="padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;" onclick="filterByConsole('${key}')">
+                <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+                  <span style="font-family:'Cinzel',serif;font-size:16px;font-weight:600;color:${meta.color};">${key}</span>
+                  <span class="pill pill-ok">${meta.perf}</span>
+                </div>
+                <div style="font-size:12.5px;color:var(--text);font-weight:500;">${meta.name}</div>
+                <div style="font-size:11px;color:var(--text-muted);">${count} juego(s) · ${meta.emulator}</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderArchivo(main) {
+      let list = state.games.filter(g => {
+        const matchC = state.filterConsole === 'Todas' || g.console === state.filterConsole;
+        const matchS = state.filterStatus === 'Todos' || g.status === state.filterStatus;
+        const q = state.search.trim().toLowerCase();
+        const matchQ = !q || g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q) || g.console.toLowerCase().includes(q);
+        return matchC && matchS && matchQ;
+      });
+
+      if (state.sortBy === 'title') list.sort((a, b) => a.title.localeCompare(b.title));
+      else if (state.sortBy === 'plays') list.sort((a, b) => (b.plays || 0) - (a.plays || 0));
+      else list.sort((a, b) => (b.lastPlayed || 0) - (a.lastPlayed || 0));
+
+      main.innerHTML = `
+        <div class="section-head" style="margin-top:0;">
+          <h2><span class="diamond-outline"></span> Archivo de juegos (${list.length})</h2>
+          <div class="segmented">
+            <button class="${state.viewLayout === 'grid' ? 'active' : ''}" onclick="setViewLayout('grid')">Cuadrícula</button>
+            <button class="${state.viewLayout === 'list' ? 'active' : ''}" onclick="setViewLayout('list')">Lista</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input class="search-input" type="search" placeholder="Buscar título, género o consola…" value="${escapeHtml(state.search)}" oninput="state.search=this.value; renderArchivoResults();" />
+          <select class="top-select" onchange="state.filterConsole=this.value; render();">
+            ${['Todas','GBA','DS','PSP','N64','PS1'].map(c => `<option value="${c}" ${state.filterConsole===c?'selected':''}>${c}</option>`).join('')}
+          </select>
+          <select class="top-select" onchange="state.filterStatus=this.value; render();">
+            ${['Todos','Pendiente','Jugando','Completado'].map(s => `<option value="${s}" ${state.filterStatus===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+          <select class="top-select" onchange="state.sortBy=this.value; render();">
+            <option value="recent" ${state.sortBy==='recent'?'selected':''}>Recientes</option>
+            <option value="title" ${state.sortBy==='title'?'selected':''}>Alfabético</option>
+            <option value="plays" ${state.sortBy==='plays'?'selected':''}>Más jugados</option>
+          </select>
+        </div>
+
+        <div id="archivo-results" class="${state.viewLayout === 'grid' ? 'games-grid' : 'games-list'}">
+          ${state.viewLayout === 'grid' ? list.map(renderGameCard).join('') : list.map(renderGameRow).join('')}
+        </div>
+      `;
+    }
+
+    function renderArchivoResults() {
+      const box = document.getElementById('archivo-results');
+      if (!box) return;
+      const q = state.search.trim().toLowerCase();
+      const list = state.games.filter(g => {
+        const matchC = state.filterConsole === 'Todas' || g.console === state.filterConsole;
+        const matchS = state.filterStatus === 'Todos' || g.status === state.filterStatus;
+        const matchQ = !q || g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q) || g.console.toLowerCase().includes(q);
+        return matchC && matchS && matchQ;
+      });
+      box.innerHTML = state.viewLayout === 'grid' ? list.map(renderGameCard).join('') : list.map(renderGameRow).join('');
+    }
+
+    function renderGameRow(game) {
+      return `
+        <article class="game-row sheikah-frame sheikah-interactive" onclick="openDrawer('${game.id}')">
+          <div class="game-row-thumb">${buildCoverSVG(game, 'row')}</div>
+          <div style="flex:1;min-width:0;">
+            <h3 class="game-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(game.title)}</h3>
+            <div class="game-meta">${game.console} · ${game.genre} · ${game.emulator}</div>
+          </div>
+          <span class="pill">${game.status}</span>
+          ${game.fav ? `<span style="color:var(--gold);">★</span>` : ''}
+        </article>
+      `;
+    }
+
+    function renderReliquias(main) {
+      const favs = state.games.filter(g => g.fav);
+      const collections = ['Para empezar', 'Parecidos a Ori', 'Estilo RE: Revelations', 'Ritmo con Miku'];
+
+      main.innerHTML = `
+        <div class="section-head" style="margin-top:0;">
+          <h2><span class="diamond-outline"></span> Favoritos (${favs.length})</h2>
+        </div>
+        ${favs.length ? `<div class="games-grid">${favs.map(renderGameCard).join('')}</div>` : `<p style="color:var(--text-muted);font-size:13px;">Aún no has marcado favoritos. Ábrelos desde el Archivo y toca la estrella dorada.</p>`}
+
+        ${collections.map(col => {
+          const items = state.games.filter(g => g.collection === col);
+          if (!items.length) return '';
+          return `
+            <div class="section-head">
+              <h2><span class="diamond-outline"></span> ${col}</h2>
+            </div>
+            <div class="games-grid">${items.map(renderGameCard).join('')}</div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    /* =========================================================================
+       F. DRAWER DE DETALLE DEL JUEGO + MODO DEV
+       ========================================================================= */
+    function openDrawer(id) {
+      const g = state.games.find(x => x.id === id);
+      if (!g) return;
+      state.selectedGameId = id;
+      saveState();
+      playTone('select');
+
+      const drawer = document.getElementById('game-drawer');
+      const perfClass = g.perf === 'Óptimo' || g.perf === 'Fluido' ? 'pill-ok' : 'pill-warn';
+      const cmd = getDevCommand(g, state.os);
+
+      drawer.innerHTML = `
+        <div class="drawer-cover">
+          ${buildCoverSVG(g, 'drawer')}
+          <button class="drawer-close" onclick="closeAllOverlays()" aria-label="Cerrar">✕</button>
+        </div>
+        <div class="drawer-body">
+          <div>
+            <div class="eyebrow"><span class="diamond"></span> ${g.console} · ${g.year || 'Clásico'}</div>
+            <h2 style="margin:0 0 8px;font-size:21px;line-height:1.25;">${escapeHtml(g.title)}</h2>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <span class="pill">${g.genre}</span>
+              <span class="pill">${g.emulator}${g.core && g.core !== 'ppsspp' ? ' · ' + g.core : ''}</span>
+              <span class="pill ${perfClass}">A17: ${g.perf}</span>
+            </div>
+          </div>
+
+          <p style="margin:0;font-size:13px;line-height:1.6;color:var(--text-muted);">${escapeHtml(g.synopsis || 'Título registrado en tu biblioteca personal.')}</p>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-primary" style="flex:1;" onclick="launchGame('${g.id}')">▶ Jugar ahora</button>
+            <button class="btn-ghost ${g.fav ? 'active' : ''}" onclick="toggleFav('${g.id}')">${g.fav ? '★ Favorito' : '☆ Favorito'}</button>
+          </div>
+
+          <div>
+            <div style="font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;">Estado</div>
+            <div class="status-group">
+              ${['Pendiente', 'Jugando', 'Completado'].map(s => `
+                <button class="status-btn ${g.status === s ? 'active' : ''}" onclick="setStatus('${g.id}', '${s}')">${s}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Bitácora de aventura</div>
+            <textarea class="notes-area" placeholder="Escribe dónde te quedaste o notas personales…" oninput="updateNote('${g.id}', this.value)">${escapeHtml(g.notes || '')}</textarea>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:4px;">Partidas lanzadas: ${g.plays || 0} · Guardado automático local</div>
+          </div>
+
+          ${state.devMode ? `
+            <div class="dev-panel">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--accent);text-transform:uppercase;">&lt;/&gt; Adaptador · ${state.os.toUpperCase()}</span>
+                <button class="btn-ghost" style="padding:3px 9px;font-size:11px;" onclick="copyDevCode('${g.id}')">Copiar</button>
+              </div>
+              <pre class="dev-code">${escapeHtml(cmd)}</pre>
+              <div style="font-size:11px;color:var(--text-muted);">Patrón Adapter por plataforma · Biblioteca unificada (sin macOS).</div>
+            </div>
+          ` : ''}
+
+          ${g.custom ? `<button class="btn-ghost" style="color:var(--danger);border-color:rgba(224,108,117,0.4);" onclick="deleteGame('${g.id}')">Eliminar ROM del archivo</button>` : ''}
+        </div>
+      `;
+
+      document.getElementById('backdrop').classList.add('open');
+      drawer.classList.add('open');
+    }
+
+    /* =========================================================================
+       G. ACCIONES Y MODALES
+       ========================================================================= */
+    function setTab(tab) { state.tab = tab; saveState(); playTone('select'); render(); }
+    function setTheme(theme) { state.theme = theme; saveState(); playTone('select'); syncControls(); showToast(`Tema activo: ${theme}`); }
+    function setPreviewMode(mode) { state.previewMode = mode; saveState(); playTone('select'); render(); }
+    function setOS(os) {
+      state.os = os; saveState(); playTone('select');
+      const drawer = document.getElementById('game-drawer');
+      if (drawer.classList.contains('open')) openDrawer(state.selectedGameId);
+      showToast(`Adaptador cambiado a ${os.toUpperCase()}`);
+    }
+    function toggleDevMode() {
+      state.devMode = !state.devMode; saveState(); playTone('select'); syncControls();
+      const drawer = document.getElementById('game-drawer');
+      if (drawer.classList.contains('open')) openDrawer(state.selectedGameId);
+      showToast(state.devMode ? 'Modo Dev activado' : 'Modo Dev oculto');
+    }
+    function toggleAudio() {
+      state.audio = !state.audio; saveState(); syncControls();
+      if (state.audio) playTone('chime');
+      showToast(state.audio ? 'Audio sutil activado' : 'Audio silenciado');
+    }
+    function filterByConsole(c) { state.filterConsole = c; state.tab = 'archivo'; saveState(); playTone('select'); render(); }
+    function setViewLayout(l) { state.viewLayout = l; saveState(); render(); }
+
+    function toggleFav(id) {
+      const g = state.games.find(x => x.id === id);
+      if (!g) return;
+      g.fav = !g.fav; saveState(); playTone('chime');
+      openDrawer(id); render();
+      showToast(g.fav ? 'Añadido a Reliquias favoritas' : 'Quitado de favoritos');
+    }
+    function setStatus(id, status) {
+      const g = state.games.find(x => x.id === id);
+      if (!g) return;
+      g.status = status; saveState(); playTone('select');
+      openDrawer(id); render();
+    }
+    function updateNote(id, val) {
+      const g = state.games.find(x => x.id === id);
+      if (!g) return;
+      g.notes = val; saveState();
+    }
+    function deleteGame(id) {
+      state.games = state.games.filter(x => x.id !== id);
+      saveState(); closeAllOverlays(); render();
+      showToast('ROM eliminada del archivo');
+    }
+
+    function launchGame(id) {
+      const g = state.games.find(x => x.id === id);
+      if (!g) return;
+      g.plays = (g.plays || 0) + 1;
+      g.lastPlayed = Date.now();
+      state.selectedGameId = id;
+      saveState();
+      playTone('launch');
+
+      const overlay = document.getElementById('launch-overlay');
+      document.getElementById('launch-subtitle').textContent = `Abriendo "${g.title}" con ${g.emulator}…`;
+      document.getElementById('launch-adapter').textContent = `Adapter: ${state.os.toUpperCase()} · ${g.console}`;
+      overlay.classList.add('open');
+
+      setTimeout(() => {
+        overlay.classList.remove('open');
+        closeAllOverlays();
+        render();
+        showToast(`Partida iniciada (Total: ${g.plays})`);
+      }, 1100);
+    }
+
+    function copyDevCode(id) {
+      const g = state.games.find(x => x.id === id);
+      if (!g) return;
+      const text = getDevCommand(g, state.os);
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Comando copiado al portapapeles'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function openAddModal() {
+      document.getElementById('backdrop').classList.add('open');
+      document.getElementById('add-modal').classList.add('open');
+      playTone('select');
+    }
+    function closeAddModal() {
+      document.getElementById('add-modal').classList.remove('open');
+      if (!document.getElementById('game-drawer').classList.contains('open')) {
+        document.getElementById('backdrop').classList.remove('open');
+      }
+    }
+    function closeAllOverlays() {
+      document.getElementById('game-drawer').classList.remove('open');
+      document.getElementById('add-modal').classList.remove('open');
+      document.getElementById('backdrop').classList.remove('open');
+    }
+
+    let pickedFileMeta = { name: '', size: '' };
+    function handleLocalFilePick(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const mb = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+      pickedFileMeta = { name: file.name, size: mb };
+      document.getElementById('rom-file-info').textContent = `Detectado localmente: ${file.name} (${mb})`;
+      const titleInput = document.getElementById('rom-title');
+      if (!titleInput.value) titleInput.value = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+    }
+
+    function handleAddRom(ev) {
+      ev.preventDefault();
+      const title = document.getElementById('rom-title').value.trim();
+      const cons = document.getElementById('rom-console').value;
+      const status = document.getElementById('rom-status').value;
+      const genre = document.getElementById('rom-genre').value.trim() || 'Aventura';
+      const notes = document.getElementById('rom-note').value.trim();
+      if (!title) return;
+
+      const motifMap = { GBA: 'zelda-forest', DS: 'cozy-stars', PSP: 'miku-wave', N64: 'zelda-temple', PS1: 'tactical' };
+      const newGame = {
+        id: 'rom-' + Date.now(),
+        title,
+        console: cons,
+        core: cons === 'PSP' ? 'ppsspp' : cons === 'DS' ? 'melonds' : cons === 'N64' ? 'mupen64plus_next' : cons === 'PS1' ? 'swanstation' : 'mgba',
+        emulator: cons === 'PSP' ? 'PPSSPP' : 'RetroArch',
+        year: 2026,
+        genre,
+        status,
+        collection: 'Para empezar',
+        perf: 'Fluido',
+        fav: false,
+        plays: 0,
+        lastPlayed: Date.now(),
+        file: pickedFileMeta.name || (title.replace(/\s+/g, '_') + '.rom'),
+        size: pickedFileMeta.size || '—',
+        synopsis: 'Título agregado manualmente a tu biblioteca local.',
+        notes,
+        motif: motifMap[cons] || 'zelda-forest',
+        custom: true
+      };
+
+      state.games.unshift(newGame);
+      saveState();
+      ev.target.reset();
+      pickedFileMeta = { name: '', size: '' };
+      closeAllOverlays();
+      playTone('chime');
+      render();
+      showToast(`"${title}" guardado en el Archivo`);
+    }
+
+    function resetDemoData() {
+      state = defaultState();
+      saveState();
+      closeAllOverlays();
+      render();
+      showToast('Archivo inicial restaurado');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `<span class="diamond" style="color:var(--accent);"></span><span>${escapeHtml(msg)}</span>`;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2500);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAllOverlays();
+    });
+
+    function updatePhoneClock() {
+      const el = document.getElementById('phone-clock');
+      if (!el) return;
+      const d = new Date();
+      el.textContent = d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+
+    window.onload = () => {
+      updatePhoneClock();
+      setInterval(updatePhoneClock, 30000);
+      render();
+    };
+  </script>
+</body>
+</html>
